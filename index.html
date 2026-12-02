@@ -39,22 +39,10 @@
       margin-bottom: 14px;
     }
 
-    .title {
-      font-size: 18px;
-      font-weight: 700;
-    }
+    .title { font-size: 18px; font-weight: 700; }
+    .subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-    .subtitle {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .stats {
-      display: flex;
-      gap: 8px;
-      flex-shrink: 0;
-    }
+    .stats { display: flex; gap: 8px; flex-shrink: 0; }
 
     .badge {
       background: var(--card-2);
@@ -83,7 +71,6 @@
       font-size: 14px;
       font-weight: 600;
       margin-bottom: 10px;
-      color: var(--text);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -98,11 +85,7 @@
       border: 1px solid var(--border);
     }
 
-    .row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
+    .row { display: flex; gap: 8px; margin-bottom: 10px; }
 
     input {
       flex: 1;
@@ -116,9 +99,7 @@
       outline: none;
     }
 
-    input:focus {
-      border-color: var(--accent);
-    }
+    input:focus { border-color: var(--accent); }
 
     button {
       border: none;
@@ -161,11 +142,7 @@
     .status-box.ok { border-color: #2f6f18; color: #b7f598; }
     .status-box.err { border-color: #7f2323; color: #fca5a5; }
 
-    .section-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin: 18px 0 10px;
-    }
+    .section-title { font-size: 16px; font-weight: 700; margin: 18px 0 10px; }
 
     .character-block {
       background: var(--card);
@@ -182,15 +159,8 @@
       margin-bottom: 12px;
     }
 
-    .character-name {
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .character-progress {
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .character-name { font-size: 15px; font-weight: 700; }
+    .character-progress { font-size: 12px; color: var(--muted); }
 
     .grid {
       display: grid;
@@ -238,9 +208,7 @@
       transition: filter 0.3s ease, opacity 0.3s ease;
     }
 
-    .card:not(.locked) .art-content {
-      opacity: 0.88;
-    }
+    .card:not(.locked):not(.locked-5) .art-content { opacity: 0.88; }
 
     .card.locked .art-img {
       filter: blur(12px) brightness(0.75);
@@ -248,10 +216,16 @@
       user-select: none;
     }
 
-    .card.locked .art-content {
-      filter: blur(6px);
+    .card.locked .art-content { filter: blur(6px); user-select: none; }
+
+    /* 5-й уровень — серый блюр */
+    .card.locked-5 .art-img {
+      filter: grayscale(1) blur(12px) brightness(0.6);
+      transform: scale(1.06);
       user-select: none;
     }
+
+    .card.locked-5 .art-content { filter: blur(6px); user-select: none; }
 
     .lock-overlay {
       position: absolute;
@@ -263,11 +237,11 @@
       justify-content: center;
       background: rgba(17, 19, 23, 0.38);
       gap: 4px;
+      text-align: center;
+      padding: 6px;
     }
 
-    .card:not(.locked) .lock-overlay {
-      display: none;
-    }
+    .card:not(.locked):not(.locked-5) .lock-overlay { display: none; }
 
     .tier-badge {
       font-size: 11px;
@@ -277,10 +251,13 @@
       color: #d1d5db;
     }
 
-    .tier-title {
-      font-size: 13px;
-      font-weight: 700;
+    .tier-title { font-size: 13px; font-weight: 700; margin-top: 4px; }
+
+    .lock-hint {
+      font-size: 10px;
+      color: #fca5a5;
       margin-top: 4px;
+      line-height: 1.3;
     }
 
     .card-footer {
@@ -291,11 +268,7 @@
       gap: 6px;
     }
 
-    .cost {
-      font-size: 12px;
-      text-align: center;
-      color: var(--muted);
-    }
+    .cost { font-size: 12px; text-align: center; color: var(--muted); }
 
     .unlock-btn {
       width: 100%;
@@ -311,6 +284,12 @@
       border: 1px solid #2e4a1e;
       cursor: default;
     }
+
+    .unlock-btn.blocked {
+      background: var(--card-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
   </style>
 </head>
 <body>
@@ -318,11 +297,11 @@
   <div class="header">
     <div>
       <div class="title">English Hearts</div>
-      <div class="subtitle" id="bufferInfo">В копилке: 2 / 25 XP до ❤️</div>
+      <div class="subtitle" id="bufferInfo">В копилке: 0 / 25 XP до ❤️</div>
     </div>
     <div class="stats">
-      <div class="badge hearts">❤️ <span id="heartsCount">2</span></div>
-      <div class="badge xp">⚡ <span id="xpCount">149</span></div>
+      <div class="badge hearts">❤️ <span id="heartsCount">0</span></div>
+      <div class="badge xp">⚡ <span id="xpCount">0</span></div>
     </div>
   </div>
 
@@ -342,11 +321,11 @@
     </button>
 
     <div class="status-box" id="statusBox">
-      Готово к проверке. У 1-го персонажа (char10) открыты 1–3 уровни, у всех 1-й уровень открыт, баланс: 2 ❤️ и 2/25 XP.
+      Новый старт: прогресс очищен. У всех персонажей открыт только 1-й уровень. Введи ник и нажми «Проверить Duolingo».
     </div>
   </div>
 
-  <div class="section-title">Персонажи (11 героев · по 4 уровня)</div>
+  <div class="section-title">Персонажи (30 героинь · по 5 уровней)</div>
   <div id="gallery"></div>
 
   <script>
@@ -358,28 +337,49 @@
 
     const WORKER_URL = 'https://sparkling-cherry-7f42.andiisalaz9696.workers.dev';
     const XP_PER_HEART = 25;
-    const STORAGE_KEY = 'english_hearts_v7';
+    const STORAGE_KEY = 'english_hearts_v9'; // новый ключ — старый прогресс игнорируется
     const ASSETS_DIR = 'assets';
 
     const TIER_PRESETS = [
       { level: 1, title: 'Базовый образ', cost: 0, bg: 'linear-gradient(135deg, #2b3545, #1b222c)' },
       { level: 2, title: 'Образ 2', cost: 2, bg: 'linear-gradient(135deg, #3b2d4a, #21192b)' },
       { level: 3, title: 'Образ 3', cost: 5, bg: 'linear-gradient(135deg, #4a2d36, #28171d)' },
-      { level: 4, title: 'Финальный образ', cost: 10, bg: 'linear-gradient(135deg, #573b26, #2b1d12)' }
+      { level: 4, title: 'Финальный образ', cost: 10, bg: 'linear-gradient(135deg, #573b26, #2b1d12)' },
+      { level: 5, title: 'Особый образ', cost: 3, bg: 'linear-gradient(135deg, #3a3a3a, #1a1a1a)' }
     ];
 
+    // 30 персонажей с английскими женскими именами
     const CHARACTER_ORDER = [
-      { id: 'char10', name: 'Орин' },
-      { id: 'char11', name: 'Нокс' },
-      { id: 'char1',  name: 'Арден' },
-      { id: 'char2',  name: 'Вейл' },
-      { id: 'char3',  name: 'Кайра' },
-      { id: 'char4',  name: 'Морган' },
-      { id: 'char5',  name: 'Лира' },
-      { id: 'char6',  name: 'Торн' },
-      { id: 'char7',  name: 'Селена' },
-      { id: 'char8',  name: 'Дакс' },
-      { id: 'char9',  name: 'Эйра' }
+      { id: 'char1',  name: 'Amelia' },
+      { id: 'char2',  name: 'Bella' },
+      { id: 'char3',  name: 'Chloe' },
+      { id: 'char4',  name: 'Diana' },
+      { id: 'char5',  name: 'Elena' },
+      { id: 'char6',  name: 'Fiona' },
+      { id: 'char7',  name: 'Grace' },
+      { id: 'char8',  name: 'Hannah' },
+      { id: 'char9',  name: 'Isabel' },
+      { id: 'char10', name: 'Julia' },
+      { id: 'char11', name: 'Kate' },
+      { id: 'char12', name: 'Lily' },
+      { id: 'char13', name: 'Mia' },
+      { id: 'char14', name: 'Nina' },
+      { id: 'char15', name: 'Olivia' },
+      { id: 'char16', name: 'Paula' },
+      { id: 'char17', name: 'Quinn' },
+      { id: 'char18', name: 'Rosa' },
+      { id: 'char19', name: 'Sophie' },
+      { id: 'char20', name: 'Tina' },
+      { id: 'char21', name: 'Uma' },
+      { id: 'char22', name: 'Vera' },
+      { id: 'char23', name: 'Wendy' },
+      { id: 'char24', name: 'Xenia' },
+      { id: 'char25', name: 'Yara' },
+      { id: 'char26', name: 'Zoe' },
+      { id: 'char27', name: 'Alice' },
+      { id: 'char28', name: 'Brooke' },
+      { id: 'char29', name: 'Clara' },
+      { id: 'char30', name: 'Daisy' }
     ];
 
     const CHARACTERS = CHARACTER_ORDER.map(({ id, name }) => ({
@@ -391,13 +391,12 @@
       }))
     }));
 
+    // Чистый старт: только 1-й уровень у всех
     function getDefaultUnlocked() {
       const base = {};
       CHARACTER_ORDER.forEach(({ id }) => {
         base[`${id}_1`] = true;
       });
-      base['char10_2'] = true;
-      base['char10_3'] = true;
       return base;
     }
 
@@ -411,22 +410,22 @@
             ...(parsed.unlocked && typeof parsed.unlocked === 'object' ? parsed.unlocked : {})
           };
           return {
-            username: parsed.username || 'Andriy98130',
+            username: parsed.username || '',
             lastDuolingoXp: typeof parsed.lastDuolingoXp === 'number' ? parsed.lastDuolingoXp : null,
-            bufferXp: typeof parsed.bufferXp === 'number' ? parsed.bufferXp % XP_PER_HEART : 2,
-            earnedXpTotal: typeof parsed.earnedXpTotal === 'number' ? parsed.earnedXpTotal : 149,
-            hearts: typeof parsed.hearts === 'number' ? parsed.hearts : 2,
+            bufferXp: typeof parsed.bufferXp === 'number' ? parsed.bufferXp % XP_PER_HEART : 0,
+            earnedXpTotal: typeof parsed.earnedXpTotal === 'number' ? parsed.earnedXpTotal : 0,
+            hearts: typeof parsed.hearts === 'number' ? parsed.hearts : 0,
             unlocked: mergedUnlocked
           };
         }
       } catch (e) {}
 
       return {
-        username: 'Andriy98130',
+        username: '',
         lastDuolingoXp: null,
-        bufferXp: 2,
-        earnedXpTotal: 149,
-        hearts: 2,
+        bufferXp: 0,
+        earnedXpTotal: 0,
+        hearts: 0,
         unlocked: getDefaultUnlocked()
       };
     }
@@ -444,8 +443,15 @@
       box.className = 'status-box' + (type ? ' ' + type : '');
     }
 
+    function arePreviousTiersOpen(charId, level) {
+      for (let l = 1; l < level; l++) {
+        if (!state.unlocked[`${charId}_${l}`]) return false;
+      }
+      return true;
+    }
+
     function render() {
-      document.getElementById('usernameInput').value = state.username || 'Andriy98130';
+      document.getElementById('usernameInput').value = state.username || '';
       document.getElementById('heartsCount').textContent = state.hearts;
       document.getElementById('xpCount').textContent = state.earnedXpTotal;
       document.getElementById('bufferInfo').textContent = `В копилке: ${state.bufferXp} / ${XP_PER_HEART} XP до ❤️`;
@@ -454,7 +460,7 @@
       gallery.innerHTML = '';
 
       CHARACTERS.forEach(char => {
-        const unlockedCount = char.tiers.filter(t => t.level === 1 || state.unlocked[`${char.id}_${t.level}`]).length;
+        const unlockedCount = char.tiers.filter(t => state.unlocked[`${char.id}_${t.level}`]).length;
 
         const block = document.createElement('div');
         block.className = 'character-block';
@@ -470,10 +476,13 @@
 
         char.tiers.forEach(tier => {
           const key = `${char.id}_${tier.level}`;
-          const isUnlocked = tier.level === 1 || Boolean(state.unlocked[key]);
+          const isUnlocked = Boolean(state.unlocked[key]);
+          const isLevel5 = tier.level === 5;
+          const prereqOk = isLevel5 ? arePreviousTiersOpen(char.id, 5) : true;
+          const lockedClass = isUnlocked ? '' : (isLevel5 ? ' locked locked-5' : ' locked');
 
           const card = document.createElement('div');
-          card.className = 'card' + (isUnlocked ? '' : ' locked');
+          card.className = 'card' + lockedClass;
           card.innerHTML = `
             <div class="art-wrap" style="background: ${tier.bg}">
               <img
@@ -490,18 +499,28 @@
               <div class="lock-overlay">
                 <div style="font-size: 20px;">🔒</div>
                 <div class="tier-badge">Уровень ${tier.level}</div>
+                ${isLevel5 && !prereqOk ? '<div class="lock-hint">Сначала открой 1–4</div>' : ''}
               </div>
             </div>
             <div class="card-footer">
               <div class="cost">${tier.cost === 0 ? 'Базовый уровень' : `Цена: ${tier.cost} ❤️`}</div>
-              <button class="unlock-btn ${isUnlocked ? 'opened' : ''}" ${isUnlocked ? 'disabled' : ''}>
-                ${isUnlocked ? 'Открыто ✓' : 'Открыть'}
+              <button class="unlock-btn ${isUnlocked ? 'opened' : (prereqOk ? '' : 'blocked')}" ${isUnlocked ? 'disabled' : ''}>
+                ${isUnlocked ? 'Открыто ✓' : (prereqOk ? 'Открыть' : 'Недоступно')}
               </button>
             </div>
           `;
 
           if (!isUnlocked) {
-            card.querySelector('.unlock-btn').addEventListener('click', () => unlockTier(key, tier.cost));
+            const btn = card.querySelector('.unlock-btn');
+            if (prereqOk) {
+              btn.addEventListener('click', () => unlockTier(key, tier.cost, char.id, tier.level));
+            } else {
+              btn.addEventListener('click', () => {
+                const msg = 'Сначала открой уровни 1–4 у этого персонажа.';
+                if (tg?.showAlert) tg.showAlert(msg);
+                else alert(msg);
+              });
+            }
           }
 
           grid.appendChild(card);
@@ -544,18 +563,12 @@
     }
 
     async function fetchDuolingoUser(username) {
-      if (!WORKER_URL) {
-        throw new Error('WORKER_URL not configured');
-      }
+      if (!WORKER_URL) throw new Error('WORKER_URL not configured');
       const endpoint = `${WORKER_URL.replace(/\/$/, '')}/?username=${encodeURIComponent(username)}&_=${Date.now()}`;
       const res = await fetch(endpoint);
-      if (!res.ok) {
-        throw new Error(`Worker HTTP ${res.status}`);
-      }
+      if (!res.ok) throw new Error(`Worker HTTP ${res.status}`);
       const data = await res.json();
-      if (typeof data.totalXp !== 'number') {
-        throw new Error('Invalid worker payload');
-      }
+      if (typeof data.totalXp !== 'number') throw new Error('Invalid worker payload');
       return data;
     }
 
@@ -584,7 +597,7 @@
           state.lastDuolingoXp = currentXp;
           saveState();
           render();
-          setStatus(`Подключено к ${username}! Зафиксирован базовый XP: ${currentXp} (в копилке сейчас ${state.bufferXp}/${XP_PER_HEART} XP, сердечек: ${state.hearts}).`, 'ok');
+          setStatus(`Подключено к ${username}! Зафиксирован базовый XP: ${currentXp} (в копилке ${state.bufferXp}/${XP_PER_HEART} XP, сердечек: ${state.hearts}).`, 'ok');
         } else if (currentXp > state.lastDuolingoXp) {
           const diff = currentXp - state.lastDuolingoXp;
           state.lastDuolingoXp = currentXp;
@@ -602,8 +615,16 @@
       }
     }
 
-    function unlockTier(key, cost) {
+    function unlockTier(key, cost, charId, level) {
       if (state.unlocked[key]) return;
+
+      if (level === 5 && !arePreviousTiersOpen(charId, 5)) {
+        const msg = 'Сначала открой уровни 1–4 у этого персонажа.';
+        if (tg?.showAlert) tg.showAlert(msg);
+        else alert(msg);
+        return;
+      }
+
       if (state.hearts < cost) {
         const msg = `Не хватает сердечек: нужно ${cost} ❤️, а у тебя ${state.hearts} ❤️.`;
         if (tg?.showAlert) tg.showAlert(msg);
